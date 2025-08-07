@@ -1,0 +1,67 @@
+Code Description – DQN for BNPL Credit Suggestion
+The code implements a Deep Q-Network (DQN) reinforcement learning agent designed to recommend BNPL (Buy Now, Pay Later) credit options based on user data. The environment simulates user responses to different credit offers, and the agent learns to maximize long-term reward by choosing the best credit strategy per user.
+
+🔧 1. Model: DQN
+A deep neural network that takes a state (user features) and returns Q-values for each possible credit action.
+
+python
+Copy
+Edit
+nn.Sequential(
+    Linear(state_dim, 256) → ReLU →
+    Linear(256, 128) → ReLU →
+    Linear(128, 64) → ReLU →
+    Linear(64, action_dim)
+)
+🔁 2. Replay Buffer
+Stores experience tuples (state, action, reward, next_state, done) to sample batches and break correlation between sequential data, stabilizing training.
+
+🧪 3. Environment: SimpleBNPLEnv
+Custom PyTorch-compatible environment that:
+
+Simulates one user per step.
+
+Gives a reward based on credit offer & user response.
+
+Steps through dataset row-by-row.
+
+Reward logic:
+
++2 if credit was given and the user paid.
+
+-1 if credit was given but the user didn’t pay.
+
++1 if no credit was given.
+
+📊 4. Training Loop
+Over 100 episodes:
+
+Agent selects actions via ε-greedy policy.
+
+Transitions are stored in replay buffer.
+
+Policy network is trained using MSE loss between predicted and target Q-values.
+
+Target network is updated from the policy network periodically.
+
+Epsilon decays with each episode to encourage exploitation over time.
+
+📈 5. Performance Tracking
+At each episode:
+
+Average training loss is stored.
+
+Accuracy on training & validation sets is calculated using:
+
+python
+Copy
+Edit
+pred != 0  # Indicates credit was offered
+💼 6. Use Case
+This DQN model is designed for BNPL systems aiming to:
+
+Dynamically recommend credit offers.
+
+Learn from past user repayment behavior.
+
+Balance risk and reward in credit allocation strategies.
